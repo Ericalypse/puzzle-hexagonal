@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Puzzle Hexagonal</title>
+  <style>
+    body {
+      background: #111;
+      color: #eee;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 1rem;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(10, 50px);
+      grid-gap: 2px;
+      margin-top: 1rem;
+    }
+    .tile {
+      width: 50px;
+      height: 50px;
+      background: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: transform 0.2s;
+    }
+    .tile:hover {
+      background: #444;
+      transform: scale(1.05);
+    }
+    #message {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Puzzle Hexagonal</h1>
+  <div id="board"></div>
+  <div id="message"></div>
+
+  <script>
+    async function loadPuzzle() {
+      const response = await fetch("10x10-hexagonal-puzzle.json");
+      const puzzle = await response.json();
+      const board = document.getElementById("board");
+      const message = document.getElementById("message");
+
+      // construir tablero
+      puzzle.tiles.forEach((tileValue, i) => {
+        const div = document.createElement("div");
+        div.className = "tile";
+        div.textContent = tileValue;
+        div.dataset.rotation = 0;
+
+        div.addEventListener("click", () => {
+          let rot = parseInt(div.dataset.rotation) + 1;
+          if (rot > 5) rot = 0; // 6 posiciones posibles
+          div.dataset.rotation = rot;
+          div.textContent = tileValue + ":" + rot;
+          checkWin();
+        });
+
+        board.appendChild(div);
+      });
+
+      function checkWin() {
+        // simplificado: aquí deberías poner la lógica de validación
+        // de momento sólo simula que si todas las rotaciones = 0
+        const allZero = [...board.children].every(c => c.dataset.rotation == 0);
+        if (allZero) {
+          message.textContent = "¡Puzzle resuelto!";
+        } else {
+          message.textContent = "";
+        }
+      }
+    }
+
+    loadPuzzle();
+  </script>
+</body>
+</html>
